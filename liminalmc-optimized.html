@@ -164,6 +164,7 @@ vNCw0YbQuNGP0JjQvdGE0L7RgNC80LDRhtC40Y/QoNC10YHQv9GD0LHQu9C40LrQuNC60L7Qu9C40YfQ
       return fetchExternalPackage(name, init);
     }
     var clean = url.split("?")[0].split("#")[0].split("/").pop();
+    if (payloadIds[clean]) return fetchExternalPackage(clean, init);
     if (clean === "mesh-worker.wasm") {
       if (!cachedMeshWasm) {
         cachedMeshWasm = Promise.resolve().then(function () {
