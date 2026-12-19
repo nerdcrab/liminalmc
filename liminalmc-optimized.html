@@ -31,10 +31,23 @@ vNCw0YbQuNGP0JjQvdGE0L7RgNC80LDRhtC40Y/QoNC10YHQv9GD0LHQu9C40LrQuNC60L7Qu9C40YfQ
   };
 
   function externalPayloadURL(name) {
-    if (name === "sounds.epk") {
-      return "https://raw.githubusercontent.com/nerdcrab/liminalmc/main/liminalmc-assets/sounds.epk";
-    }
     return "https://cdn.jsdelivr.net/gh/nerdcrab/liminalmc@main/liminalmc-assets/" + name;
+  }
+
+  function fetchExternalPackage(name, init) {
+    if (name !== "sounds.epk") return originalFetch(externalPayloadURL(name), init);
+    var parts = ["sounds.epk.part0", "sounds.epk.part1", "sounds.epk.part2"];
+    return Promise.all(parts.map(function (part) {
+      return originalFetch(externalPayloadURL(part), init).then(function (response) {
+        if (!response.ok) throw new Error("Unable to load " + part + ": HTTP " + response.status);
+        return response.arrayBuffer();
+      });
+    })).then(function (buffers) {
+      var size = buffers.reduce(function (total, buffer) { return total + buffer.byteLength; }, 0);
+      var joined = new Uint8Array(size), offset = 0;
+      buffers.forEach(function (buffer) { joined.set(new Uint8Array(buffer), offset); offset += buffer.byteLength; });
+      return new Response(joined, { status: 200, headers: { "Content-Type": "application/octet-stream" } });
+    });
   }
 
   function fetchCompressedWasm(name) {
@@ -148,7 +161,7 @@ vNCw0YbQuNGP0JjQvdGE0L7RgNC80LDRhtC40Y/QoNC10YHQv9GD0LHQu9C40LrQuNC60L7Qu9C40YfQ
       var name = url.slice(inlinePayloadPrefix.length).split(/[?#]/)[0];
       var id = payloadIds[name];
       if (!id) return Promise.reject(new Error("unknown inline payload: " + name));
-      return originalFetch(externalPayloadURL(name), init);
+      return fetchExternalPackage(name, init);
     }
     var clean = url.split("?")[0].split("#")[0].split("/").pop();
     if (clean === "mesh-worker.wasm") {
