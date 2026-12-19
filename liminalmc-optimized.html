@@ -31,7 +31,10 @@ vNCw0YbQuNGP0JjQvdGE0L7RgNC80LDRhtC40Y/QoNC10YHQv9GD0LHQu9C40LrQuNC60L7Qu9C40YfQ
   };
 
   function externalPayloadURL(name) {
-    return new URL("liminalmc-assets/" + name, document.baseURI).href;
+    if (name === "sounds.epk") {
+      return "https://raw.githubusercontent.com/nerdcrab/liminalmc/main/liminalmc-assets/sounds.epk";
+    }
+    return "https://cdn.jsdelivr.net/gh/nerdcrab/liminalmc@main/liminalmc-assets/" + name;
   }
 
   function fetchCompressedWasm(name) {
